@@ -1,17 +1,18 @@
 import { NextResponse } from "next/server";
-import { UserSubscriptionsController } from "../../../controllers/UserSubscriptionsController";
 import {
   handlePrismaError,
   ok,
 } from "../../../lib/apiResponse";
 import { requireAdminApi } from "../../../lib/requireAdminApi";
+import { createUserSubscriptionsController } from "../../../lib/serverComposition";
 
 export async function GET() {
   const authResponse = await requireAdminApi();
   if (authResponse) return authResponse;
 
   try {
-    const subscriptions = await new UserSubscriptionsController().apiIndex();
+    const controller = createUserSubscriptionsController();
+    const subscriptions = await controller.apiIndex();
     return ok(subscriptions);
   } catch (error) {
     return handlePrismaError(error);
@@ -39,13 +40,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await new UserSubscriptionsController().apiCreate(input);
+    const controller = createUserSubscriptionsController();
+    const result = await controller.apiCreate(input);
     if (!result.ok) {
       return NextResponse.json(result, { status: 400 });
     }
 
     const subscription = result.values.id
-      ? await new UserSubscriptionsController().apiDetails(result.values.id)
+      ? await controller.apiDetails(result.values.id)
       : null;
     return ok(subscription ?? result.values, 201);
   } catch (error) {

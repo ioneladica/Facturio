@@ -1,14 +1,16 @@
-import { UserAccessor } from "../accessors/UserAccessor";
-import { SubscriptionPlanAccessor } from "../accessors/SubscriptionPlanAccessor";
-import { UserSubscriptionAccessor } from "../accessors/UserSubscriptionAccessor";
+import type { UserAccessor } from "../accessors/UserAccessor";
+import type { SubscriptionPlanAccessor } from "../accessors/SubscriptionPlanAccessor";
+import type { UserSubscriptionAccessor } from "../accessors/UserSubscriptionAccessor";
 import {
   userSubscriptionToViewModel,
 } from "../models/UserSubscriptionViewModel";
 import type {
   UserSubscriptionViewModel,
 } from "../models/UserSubscriptionViewModel";
-import { UserSubscriptionsService } from "../services/UserSubscriptionsService";
-import type { UserSubscriptionPostResult as ServicePostResult } from "../services/UserSubscriptionsService";
+import type {
+  UserSubscriptionPostResult as ServicePostResult,
+  UserSubscriptionsService,
+} from "../services/UserSubscriptionsService";
 
 export type UserSubscriptionPostResult = ServicePostResult;
 
@@ -26,14 +28,12 @@ function readFormValues(formData: FormData): UserSubscriptionViewModel {
 }
 
 export class UserSubscriptionsController {
-  private readonly accessor = new UserSubscriptionAccessor();
-  private readonly users = new UserAccessor();
-  private readonly plans = new SubscriptionPlanAccessor();
-  private readonly service = new UserSubscriptionsService(
-    this.accessor,
-    this.users,
-    this.plans,
-  );
+  constructor(
+    private readonly service: UserSubscriptionsService,
+    private readonly accessor: UserSubscriptionAccessor,
+    private readonly users: UserAccessor,
+    private readonly plans: SubscriptionPlanAccessor,
+  ) {}
 
   async index(): Promise<UserSubscriptionViewModel[]> {
     const subscriptions = await this.accessor.getAll();
