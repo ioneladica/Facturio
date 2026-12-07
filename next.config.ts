@@ -1,6 +1,12 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    "facturio-mvc-demo.com",
+    "facturio-api-demo.com",
+  ],
+
   experimental: {
     serverActions: {
       allowedOrigins: [
