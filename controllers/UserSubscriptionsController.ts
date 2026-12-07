@@ -2,21 +2,15 @@ import { UserAccessor } from "../accessors/UserAccessor";
 import { SubscriptionPlanAccessor } from "../accessors/SubscriptionPlanAccessor";
 import { UserSubscriptionAccessor } from "../accessors/UserSubscriptionAccessor";
 import {
-  userSubscriptionToPrismaData,
   userSubscriptionToViewModel,
-  calculateSubscriptionEndDate,
-  validateUserSubscription,
 } from "../models/UserSubscriptionViewModel";
 import type {
-  UserSubscriptionErrors,
   UserSubscriptionViewModel,
 } from "../models/UserSubscriptionViewModel";
+import { UserSubscriptionsService } from "../services/UserSubscriptionsService";
+import type { UserSubscriptionPostResult as ServicePostResult } from "../services/UserSubscriptionsService";
 
-export type UserSubscriptionPostResult = {
-  ok: boolean;
-  errors: UserSubscriptionErrors;
-  values: UserSubscriptionViewModel;
-};
+export type UserSubscriptionPostResult = ServicePostResult;
 
 function readFormValues(formData: FormData): UserSubscriptionViewModel {
   const read = (name: string) => String(formData.get(name) ?? "");
@@ -35,6 +29,11 @@ export class UserSubscriptionsController {
   private readonly accessor = new UserSubscriptionAccessor();
   private readonly users = new UserAccessor();
   private readonly plans = new SubscriptionPlanAccessor();
+  private readonly service = new UserSubscriptionsService(
+    this.accessor,
+    this.users,
+    this.plans,
+  );
 
   async index(): Promise<UserSubscriptionViewModel[]> {
     const subscriptions = await this.accessor.getAll();
@@ -108,34 +107,7 @@ export class UserSubscriptionsController {
     formData: FormData,
     id?: string,
   ): Promise<UserSubscriptionPostResult> {
-    const values = readFormValues(formData);
-    const [user, plan] = await Promise.all([
-      values.userId ? this.users.getById(values.userId) : null,
-      values.planId ? this.plans.getById(values.planId) : null,
-    ]);
-    if (plan && values.startDate && !Number.isNaN(Date.parse(values.startDate))) {
-      values.endDate = calculateSubscriptionEndDate(
-        values.startDate,
-        plan.billingPeriod,
-      );
-    }
-    const errors = validateUserSubscription(values);
-    if (values.userId && !user) {
-      errors.userId = "Utilizatorul nu a fost găsit.";
-    }
-    if (values.planId && !plan) {
-      errors.planId = "Planul nu a fost găsit.";
-    }
-    if (Object.keys(errors).length > 0) return { ok: false, errors, values };
-
-    if (id) {
-      await this.accessor.update(id, userSubscriptionToPrismaData(values));
-      values.id = id;
-    } else {
-      const created = await this.accessor.add(userSubscriptionToPrismaData(values));
-      values.id = created.id;
-    }
-    return { ok: true, errors: {}, values };
+    return this.service.save(readFormValues(formData), id);
   }
 
   async delete(id: string): Promise<void> {
