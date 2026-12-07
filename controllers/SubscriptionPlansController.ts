@@ -1,4 +1,4 @@
-import { SubscriptionPlanAccessor } from "../accessors/SubscriptionPlanAccessor";
+import type { SubscriptionPlansService } from "../services/SubscriptionPlansService";
 import {
   SubscriptionPlanErrors,
   SubscriptionPlanViewModel,
@@ -30,15 +30,15 @@ function readFormValues(formData: FormData): SubscriptionPlanViewModel {
 }
 
 export class SubscriptionPlansController {
-  private readonly accessor = new SubscriptionPlanAccessor();
+  constructor(private readonly service: SubscriptionPlansService) {}
 
   async index(): Promise<SubscriptionPlanViewModel[]> {
-    const plans = await this.accessor.getAll();
+    const plans = await this.service.getAll();
     return plans.map(subscriptionPlanToViewModel);
   }
 
   async details(id: string): Promise<SubscriptionPlanViewModel | null> {
-    const plan = await this.accessor.getById(id);
+    const plan = await this.service.getById(id);
     return plan ? subscriptionPlanToViewModel(plan) : null;
   }
 
@@ -61,7 +61,7 @@ export class SubscriptionPlansController {
       return { ok: false, errors, values };
     }
 
-    await this.accessor.add(subscriptionPlanToPrismaData(values));
+    await this.service.add(subscriptionPlanToPrismaData(values));
     return { ok: true, errors: {}, values };
   }
 
@@ -79,11 +79,11 @@ export class SubscriptionPlansController {
       return { ok: false, errors, values };
     }
 
-    await this.accessor.update(id, subscriptionPlanToPrismaData(values));
+    await this.service.update(id, subscriptionPlanToPrismaData(values));
     return { ok: true, errors: {}, values };
   }
 
   async delete(id: string): Promise<void> {
-    await this.accessor.remove(id);
+    await this.service.remove(id);
   }
 }

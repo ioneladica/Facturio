@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { SubscriptionPlansController } from "../../../../controllers/SubscriptionPlansController";
 import {
   badRequest,
   handlePrismaError,
@@ -7,6 +6,7 @@ import {
   ok,
 } from "../../../../lib/apiResponse";
 import { requireAdminApi } from "../../../../lib/requireAdminApi";
+import { createSubscriptionPlansController } from "../../../../lib/serverComposition";
 
 type PlanInput = {
   name?: string;
@@ -46,7 +46,8 @@ export async function GET(_request: Request, context: RouteContext) {
 
   const { id } = await context.params;
   try {
-    const plan = await new SubscriptionPlansController().details(id);
+    const controller = createSubscriptionPlansController();
+    const plan = await controller.details(id);
     return plan ? ok(plan) : notFound("Planul nu a fost găsit.");
   } catch (error) {
     return handlePrismaError(error);
@@ -62,7 +63,7 @@ export async function PUT(request: Request, context: RouteContext) {
   if (input instanceof NextResponse) return input;
 
   try {
-    const controller = new SubscriptionPlansController();
+    const controller = createSubscriptionPlansController();
     if (!(await controller.details(id))) {
       return notFound("Planul nu a fost găsit.");
     }
@@ -82,7 +83,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   const { id } = await context.params;
   try {
-    const controller = new SubscriptionPlansController();
+    const controller = createSubscriptionPlansController();
     if (!(await controller.details(id))) {
       return notFound("Planul nu a fost găsit.");
     }

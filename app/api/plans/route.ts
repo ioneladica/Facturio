@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { SubscriptionPlansController } from "../../../controllers/SubscriptionPlansController";
 import {
   badRequest,
   handlePrismaError,
   ok,
 } from "../../../lib/apiResponse";
 import { requireAdminApi } from "../../../lib/requireAdminApi";
+import { createSubscriptionPlansController } from "../../../lib/serverComposition";
 
 type PlanInput = {
   name?: string;
@@ -42,7 +42,8 @@ export async function GET() {
   if (authResponse) return authResponse;
 
   try {
-    const plans = await new SubscriptionPlansController().index();
+    const controller = createSubscriptionPlansController();
+    const plans = await controller.index();
     return ok(plans);
   } catch (error) {
     return handlePrismaError(error);
@@ -57,9 +58,8 @@ export async function POST(request: Request) {
   if (input instanceof NextResponse) return input;
 
   try {
-    const result = await new SubscriptionPlansController().createPost(
-      toFormData(input),
-    );
+    const controller = createSubscriptionPlansController();
+    const result = await controller.createPost(toFormData(input));
     if (!result.ok) {
       return NextResponse.json(result, { status: 400 });
     }
