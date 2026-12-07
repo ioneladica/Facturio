@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { CreditPacksController } from "../../../controllers/CreditPacksController";
 import {
   badRequest,
   handlePrismaError,
   ok,
 } from "../../../lib/apiResponse";
 import { requireAdminApi } from "../../../lib/requireAdminApi";
+import { createCreditPacksController } from "../../../lib/serverComposition";
 
 type CreditPackInput = {
   name?: string;
@@ -40,7 +40,8 @@ export async function GET() {
   if (authResponse) return authResponse;
 
   try {
-    return ok(await new CreditPacksController().index());
+    const controller = createCreditPacksController();
+    return ok(await controller.index());
   } catch (error) {
     return handlePrismaError(error);
   }
@@ -54,9 +55,8 @@ export async function POST(request: Request) {
   if (input instanceof NextResponse) return input;
 
   try {
-    const result = await new CreditPacksController().createPost(
-      toFormData(input),
-    );
+    const controller = createCreditPacksController();
+    const result = await controller.createPost(toFormData(input));
     if (!result.ok) return NextResponse.json(result, { status: 400 });
     return ok(result.values, 201);
   } catch (error) {

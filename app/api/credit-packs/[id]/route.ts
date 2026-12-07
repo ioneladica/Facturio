@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { CreditPacksController } from "../../../../controllers/CreditPacksController";
 import {
   badRequest,
   conflict,
@@ -9,6 +8,7 @@ import {
 } from "../../../../lib/apiResponse";
 import { Prisma } from "@prisma/client";
 import { requireAdminApi } from "../../../../lib/requireAdminApi";
+import { createCreditPacksController } from "../../../../lib/serverComposition";
 
 type CreditPackInput = {
   name?: string;
@@ -46,7 +46,8 @@ export async function GET(_request: Request, context: RouteContext) {
 
   const { id } = await context.params;
   try {
-    const pack = await new CreditPacksController().details(id);
+    const controller = createCreditPacksController();
+    const pack = await controller.details(id);
     return pack ? ok(pack) : notFound("Pachetul de credite nu a fost găsit.");
   } catch (error) {
     return handlePrismaError(error);
@@ -62,7 +63,7 @@ export async function PUT(request: Request, context: RouteContext) {
   if (input instanceof NextResponse) return input;
 
   try {
-    const controller = new CreditPacksController();
+    const controller = createCreditPacksController();
     if (!(await controller.details(id))) {
       return notFound("Pachetul de credite nu a fost găsit.");
     }
@@ -80,7 +81,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   const { id } = await context.params;
   try {
-    const controller = new CreditPacksController();
+    const controller = createCreditPacksController();
     if (!(await controller.details(id))) {
       return notFound("Pachetul de credite nu a fost găsit.");
     }

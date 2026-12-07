@@ -1,4 +1,4 @@
-import { CreditPackAccessor } from "../accessors/CreditPackAccessor";
+import type { CreditPacksService } from "../services/CreditPacksService";
 import {
   creditPackToPrismaData,
   creditPackToViewModel,
@@ -29,15 +29,15 @@ function readFormValues(formData: FormData): CreditPackViewModel {
 }
 
 export class CreditPacksController {
-  private readonly accessor = new CreditPackAccessor();
+  constructor(private readonly service: CreditPacksService) {}
 
   async index(): Promise<CreditPackViewModel[]> {
-    const packs = await this.accessor.getAll();
+    const packs = await this.service.getAll();
     return packs.map(creditPackToViewModel);
   }
 
   async details(id: string): Promise<CreditPackViewModel | null> {
-    const pack = await this.accessor.getById(id);
+    const pack = await this.service.getById(id);
     return pack ? creditPackToViewModel(pack) : null;
   }
 
@@ -58,7 +58,7 @@ export class CreditPacksController {
       return { ok: false, errors, values };
     }
 
-    await this.accessor.add(creditPackToPrismaData(values));
+    await this.service.add(creditPackToPrismaData(values));
     return { ok: true, errors: {}, values };
   }
 
@@ -76,11 +76,11 @@ export class CreditPacksController {
       return { ok: false, errors, values };
     }
 
-    await this.accessor.update(id, creditPackToPrismaData(values));
+    await this.service.update(id, creditPackToPrismaData(values));
     return { ok: true, errors: {}, values };
   }
 
   async delete(id: string): Promise<void> {
-    await this.accessor.remove(id);
+    await this.service.remove(id);
   }
 }
