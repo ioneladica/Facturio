@@ -11,6 +11,6 @@ export type CreditPackInput = {
   name: string;
   description: string;
   credits: number;
-  price: number;
+  price: number | null;
   isActive: boolean;
 };

@@ -17,7 +17,7 @@ export default function NewCreditPackPage() {
           name: "",
           description: "",
           credits: 0,
-          price: 0,
+          price: null,
           isActive: true,
         }}
       />

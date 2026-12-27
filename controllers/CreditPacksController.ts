@@ -17,7 +17,11 @@ export type CreditPackPostResult = {
 
 function readFormValues(formData: FormData): CreditPackViewModel {
   const readString = (name: string) => String(formData.get(name) ?? "");
-  const readNumber = (name: string) => Number(readString(name));
+  // Number("") este 0, deci un câmp lipsă ar trece drept 0 la validare.
+  const readNumber = (name: string) => {
+    const value = readString(name).trim();
+    return value === "" ? Number.NaN : Number(value);
+  };
 
   return {
     name: readString("name"),

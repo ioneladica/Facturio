@@ -61,8 +61,13 @@ export default function CreditPackFields({
           type="number"
           step="0.01"
           min="0"
-          value={values.price}
-          onChange={(event) => setField("price", Number(event.target.value))}
+          value={values.price ?? ""}
+          onChange={(event) =>
+            setField(
+              "price",
+              event.target.value === "" ? null : Number(event.target.value),
+            )
+          }
         />
         <FieldError error={errors.price} />
       </label>
