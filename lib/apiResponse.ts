@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
+import { logger } from "./logger";
 
 export function ok<T>(data: T, status = 200): NextResponse<T> {
   return NextResponse.json(data, { status });
@@ -24,6 +25,22 @@ export function serverError(): NextResponse {
   );
 }
 
+// Se loghează doar tipul și codul: mesajul erorii poate conține date personale.
+function logUnexpectedError(error: unknown): void {
+  let errorCode: string | undefined;
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    errorCode = error.code;
+  } else if (error instanceof Prisma.PrismaClientInitializationError) {
+    errorCode = error.errorCode;
+  }
+
+  logger.error("api.unexpected_error", {
+    result: "failure",
+    errorName: error instanceof Error ? error.name : "UnknownError",
+    errorCode,
+  });
+}
+
 export function handlePrismaError(error: unknown): NextResponse {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     switch (error.code) {
@@ -38,5 +55,6 @@ export function handlePrismaError(error: unknown): NextResponse {
     }
   }
 
+  logUnexpectedError(error);
   return serverError();
 }

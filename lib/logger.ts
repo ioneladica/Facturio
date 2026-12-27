@@ -3,6 +3,7 @@ export type LogMetadata = Readonly<{
   operation?: "create" | "update" | "delete" | "read";
   result?: "success" | "failure";
   errorCode?: string;
+  errorName?: string;
   count?: number;
   durationMs?: number;
 }>;
@@ -23,6 +24,7 @@ function safeMetadata(metadata?: LogMetadata): LogMetadata | undefined {
     operation?: LogMetadata["operation"];
     result?: LogMetadata["result"];
     errorCode?: string;
+    errorName?: string;
     count?: number;
     durationMs?: number;
   } = {};
@@ -32,6 +34,9 @@ function safeMetadata(metadata?: LogMetadata): LogMetadata | undefined {
   if (metadata.result) safe.result = metadata.result;
   if (metadata.errorCode && /^[A-Z0-9_-]{1,32}$/.test(metadata.errorCode)) {
     safe.errorCode = metadata.errorCode;
+  }
+  if (metadata.errorName && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(metadata.errorName)) {
+    safe.errorName = metadata.errorName;
   }
   if (Number.isFinite(metadata.count)) safe.count = metadata.count;
   if (Number.isFinite(metadata.durationMs)) {

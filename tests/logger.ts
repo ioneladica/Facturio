@@ -24,6 +24,7 @@ logger.warn("operation.failed", {
   operation: "delete",
   result: "failure",
   errorCode: "P2003",
+  errorName: "PrismaClientKnownRequestError",
 });
 
 const rawError = new Error("password=must-not-appear");
@@ -32,6 +33,7 @@ const unsafeMetadata = {
   operation: "update" as const,
   result: "failure" as const,
   errorCode: "P2002",
+  errorName: "Error: password=must-not-appear",
   password: "secret",
   passwordHash: "hash",
   token: "token-value",
@@ -71,6 +73,7 @@ assert.deepEqual(entries[1].metadata, {
   operation: "delete",
   result: "failure",
   errorCode: "P2003",
+  errorName: "PrismaClientKnownRequestError",
 });
 assert.equal(entries[2].level, "error");
 assert.deepEqual(entries[2].metadata, {
