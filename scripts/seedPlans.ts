@@ -10,6 +10,12 @@ const plans = [
 ] as const;
 
 async function main() {
+  // Verificat înainte de orice scriere, ca seed-ul să nu rămână pe jumătate.
+  const adminPassword = process.env.ADMIN_PASSWORD?.trim();
+  if (!adminPassword) {
+    throw new Error("ADMIN_PASSWORD lipsește. Adaugă parola în fișierul .env.");
+  }
+
   for (const plan of plans) {
     await prisma.subscriptionPlan.upsert({
       where: { id: plan.id },
@@ -17,9 +23,7 @@ async function main() {
       create: plan,
     });
   }
-  const adminPasswordHash = await hashPassword(
-    process.env.ADMIN_PASSWORD ?? "Admin123!",
-  );
+  const adminPasswordHash = await hashPassword(adminPassword);
   await prisma.user.upsert({
     where: { id: "admin-demo" },
     update: {
@@ -42,5 +46,8 @@ async function main() {
 }
 
 main()
-  .catch(console.error)
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
   .finally(() => prisma.$disconnect());
