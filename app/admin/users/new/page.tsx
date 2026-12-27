@@ -9,7 +9,6 @@ export default function NewUserPage() {
       <UserForm initialValues={{
         name: "",
         email: "",
-        role: "USER",
         status: "ACTIVE",
         phone: "",
         address: "",

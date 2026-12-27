@@ -15,7 +15,6 @@ export type User = {
 export type UserInput = {
   name: string;
   email: string;
-  role: UserRole;
   status: UserStatus;
   phone: string;
   address: string;

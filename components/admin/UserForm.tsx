@@ -12,11 +12,12 @@ import FieldError from "../common/FieldError";
 type Props = {
   initialValues: Omit<UserInput, "password">;
   userId?: string;
+  isAdmin?: boolean;
 };
 
 type UserErrors = Partial<Record<keyof UserInput, string>>;
 
-export default function UserForm({ initialValues, userId }: Props) {
+export default function UserForm({ initialValues, userId, isAdmin = false }: Props) {
   const router = useRouter();
   const [values, setValues] = useState(initialValues);
   const [password, setPassword] = useState("");
@@ -85,8 +86,15 @@ export default function UserForm({ initialValues, userId }: Props) {
       {error && <p className="field-error" role="alert">{error}</p>}
       <label>Nume<input name="name" value={values.name} onChange={(event) => setField("name", event.target.value)} required /><FieldError error={errors.name} /></label>
       <label>Email<input name="email" type="email" value={values.email} onChange={(event) => setField("email", event.target.value)} required /><FieldError error={errors.email} /></label>
-      <label>Rol<select name="role" value={values.role} onChange={(event) => setField("role", event.target.value as "USER" | "ADMIN")}><option value="USER">Utilizator</option><option value="ADMIN">Administrator</option></select><FieldError error={errors.role} /></label>
-      <label>Status<select name="status" value={values.status} onChange={(event) => setField("status", event.target.value as "ACTIVE" | "INACTIVE")}><option value="ACTIVE">Activ</option><option value="INACTIVE">Inactiv</option></select><FieldError error={errors.status} /></label>
+      <label>
+        Status
+        <select name="status" value={values.status} disabled={isAdmin} onChange={(event) => setField("status", event.target.value as "ACTIVE" | "INACTIVE")}>
+          <option value="ACTIVE">Activ</option>
+          <option value="INACTIVE">Inactiv</option>
+        </select>
+        {isAdmin && <span className="muted">Contul de administrator nu poate fi dezactivat.</span>}
+        <FieldError error={errors.status} />
+      </label>
       <label>Telefon<input name="phone" value={values.phone} onChange={(event) => setField("phone", event.target.value)} /></label>
       <label>Adresă<textarea name="address" value={values.address} onChange={(event) => setField("address", event.target.value)} /></label>
       <label>CUI / Cod fiscal<input name="taxId" value={values.taxId} onChange={(event) => setField("taxId", event.target.value)} /></label>

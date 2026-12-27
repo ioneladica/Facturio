@@ -59,13 +59,15 @@ export default function UserTable() {
                 <td data-label="Acțiuni" className="actions">
                   <Link href={`/admin/users/${user.id}/edit`}>Editează</Link>
                   <Link href={`/admin/users/${user.id}`}>Detalii</Link>
-                  <ApiDeleteButton
-                    label={`utilizatorul „${user.name}”`}
-                    onDelete={async () => {
-                      await remove(user.id);
-                    }}
-                    onDeleted={reload}
-                  />
+                  {user.role !== "ADMIN" && (
+                    <ApiDeleteButton
+                      label={`utilizatorul „${user.name}”`}
+                      onDelete={async () => {
+                        await remove(user.id);
+                      }}
+                      onDeleted={reload}
+                    />
+                  )}
                 </td>
               </tr>
             ))}

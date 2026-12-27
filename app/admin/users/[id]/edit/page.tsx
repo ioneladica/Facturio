@@ -17,10 +17,9 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
       <div className="page-header">
         <div><p className="muted">Administrare</p><h1>Editează {user.name}</h1></div>
       </div>
-      <UserForm userId={id} initialValues={{
+      <UserForm userId={id} isAdmin={user.role === "ADMIN"} initialValues={{
         name: user.name,
         email: user.email,
-        role: user.role,
         status: user.status,
         phone: user.phone,
         address: user.address,
