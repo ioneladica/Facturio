@@ -16,7 +16,7 @@ export default function NewPlanPage() {
         initialValues={{
           name: "",
           description: "",
-          price: 0,
+          price: null,
           billingPeriod: "MONTHLY",
           invoiceLimit: 0,
           isDefault: false,

@@ -14,7 +14,7 @@ export type Plan = {
 export type PlanInput = {
   name: string;
   description: string;
-  price: number;
+  price: number | null;
   billingPeriod: BillingPeriod;
   invoiceLimit: number;
   isDefault: boolean;
