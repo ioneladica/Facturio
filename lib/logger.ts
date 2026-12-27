@@ -1,5 +1,6 @@
 export type LogMetadata = Readonly<{
   entity?: "subscription_plan" | "credit_pack" | "user_subscription" | "user";
+  entityId?: string;
   operation?: "create" | "update" | "delete" | "read";
   result?: "success" | "failure";
   errorCode?: string;
@@ -21,6 +22,7 @@ function safeMetadata(metadata?: LogMetadata): LogMetadata | undefined {
 
   const safe: {
     entity?: LogMetadata["entity"];
+    entityId?: string;
     operation?: LogMetadata["operation"];
     result?: LogMetadata["result"];
     errorCode?: string;
@@ -30,6 +32,9 @@ function safeMetadata(metadata?: LogMetadata): LogMetadata | undefined {
   } = {};
 
   if (metadata.entity) safe.entity = metadata.entity;
+  if (metadata.entityId && /^[A-Za-z0-9_-]{1,64}$/.test(metadata.entityId)) {
+    safe.entityId = metadata.entityId;
+  }
   if (metadata.operation) safe.operation = metadata.operation;
   if (metadata.result) safe.result = metadata.result;
   if (metadata.errorCode && /^[A-Z0-9_-]{1,32}$/.test(metadata.errorCode)) {

@@ -6,7 +6,7 @@ import type { SubscriptionPlanData } from "../models/SubscriptionPlanViewModel";
 import type { MemoryCache } from "../lib/memoryCache";
 
 const LIST_CACHE_KEY = "subscription-plans:list";
-const CACHE_KEY_PREFIX = "subscription-plans:";
+export const CACHE_KEY_PREFIX = "subscription-plans:";
 type MutationOperation = "create" | "update" | "delete";
 
 function logMutationFailure(
