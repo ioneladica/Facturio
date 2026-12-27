@@ -1,6 +1,8 @@
 import { Prisma } from "@prisma/client";
 import type { SubscriptionPlan } from "@prisma/client";
 import type { SubscriptionPlanAccessor } from "../accessors/SubscriptionPlanAccessor";
+import type { EventPublisher } from "../events/EventPublisher";
+import { SubscriptionPlanUpdated } from "../events/SubscriptionPlanUpdated";
 import { logger } from "../lib/logger";
 import type { SubscriptionPlanData } from "../models/SubscriptionPlanViewModel";
 import type { MemoryCache } from "../lib/memoryCache";
@@ -33,6 +35,7 @@ export class SubscriptionPlansService {
   constructor(
     private readonly accessor: SubscriptionPlanAccessor,
     private readonly cache: MemoryCache,
+    private readonly eventPublisher: EventPublisher,
   ) {}
 
   async getAll(): Promise<SubscriptionPlan[]> {
@@ -84,12 +87,8 @@ export class SubscriptionPlansService {
       throw error;
     }
 
-    this.invalidate();
-    logger.info("subscription_plan.updated", {
-      entity: "subscription_plan",
-      operation: "update",
-      result: "success",
-    });
+    // Așteptăm consumatorii: ruta API recitește planul imediat după salvare.
+    await this.eventPublisher.publish(new SubscriptionPlanUpdated(id));
     return updated;
   }
 

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { Prisma } from "@prisma/client";
 import type { SubscriptionPlan } from "@prisma/client";
 import type { SubscriptionPlanAccessor } from "../accessors/SubscriptionPlanAccessor";
+import { ConsumerService, EventPublisher } from "../events/EventPublisher";
+import { SubscriptionPlanCacheConsumer } from "../events/SubscriptionPlanCacheConsumer";
+import { SubscriptionPlanUpdated } from "../events/SubscriptionPlanUpdated";
 import { MemoryCache } from "../lib/memoryCache";
 import type { SubscriptionPlanData } from "../models/SubscriptionPlanViewModel";
 import { SubscriptionPlansService } from "../services/SubscriptionPlansService";
@@ -83,13 +86,31 @@ function createFixture(ttlMs = 60_000) {
   };
   // Prisma accessors return branded PrismaPromise values; this fake uses ordinary promises.
   const accessor = accessorFake as unknown as SubscriptionPlanAccessor;
-  const service = new SubscriptionPlansService(accessor, cache);
+  const publishedPlanIds: string[] = [];
+  const consumers = new ConsumerService();
+  consumers.register(
+    SubscriptionPlanUpdated,
+    new SubscriptionPlanCacheConsumer(cache),
+  );
+  consumers.register(SubscriptionPlanUpdated, {
+    name: "recorder",
+    executionPriority: 2,
+    handleEvent: ({ planId }) => {
+      publishedPlanIds.push(planId);
+    },
+  });
+  const service = new SubscriptionPlansService(
+    accessor,
+    cache,
+    new EventPublisher(consumers),
+  );
 
   return {
     service,
     cache,
     calls,
     records,
+    publishedPlanIds,
     advanceTime: (milliseconds: number) => {
       now += milliseconds;
     },
@@ -166,6 +187,8 @@ async function testSuccessfulInvalidation(): Promise<void> {
     assert.equal(fixture.calls.getAll, allCalls + 1);
     assert.equal(fixture.calls.getById, idCalls + 1);
   }
+  // Doar update publică evenimentul; add și remove golesc cache-ul direct.
+  assert.deepEqual(fixture.publishedPlanIds, ["basic"]);
 }
 
 async function testFailedWritesPreserveCache(): Promise<void> {
@@ -189,6 +212,7 @@ async function testFailedWritesPreserveCache(): Promise<void> {
     if (operation === "remove") assert.equal(fixture.records.has("basic"), true);
     assert.equal(fixture.calls.getAll, 1);
     assert.equal(fixture.calls.getById, 2);
+    assert.deepEqual(fixture.publishedPlanIds, []);
   }
 }
 

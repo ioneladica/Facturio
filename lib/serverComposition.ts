@@ -5,10 +5,25 @@ import { UserSubscriptionAccessor } from "../accessors/UserSubscriptionAccessor"
 import { CreditPacksController } from "../controllers/CreditPacksController";
 import { SubscriptionPlansController } from "../controllers/SubscriptionPlansController";
 import { UserSubscriptionsController } from "../controllers/UserSubscriptionsController";
+import { ConsumerService, EventPublisher } from "../events/EventPublisher";
+import { SubscriptionPlanAuditConsumer } from "../events/SubscriptionPlanAuditConsumer";
+import { SubscriptionPlanCacheConsumer } from "../events/SubscriptionPlanCacheConsumer";
+import { SubscriptionPlanUpdated } from "../events/SubscriptionPlanUpdated";
 import { memoryCache } from "./memoryCache";
 import { CreditPacksService } from "../services/CreditPacksService";
 import { SubscriptionPlansService } from "../services/SubscriptionPlansService";
 import { UserSubscriptionsService } from "../services/UserSubscriptionsService";
+
+const consumerService = new ConsumerService();
+consumerService.register(
+  SubscriptionPlanUpdated,
+  new SubscriptionPlanCacheConsumer(memoryCache),
+);
+consumerService.register(
+  SubscriptionPlanUpdated,
+  new SubscriptionPlanAuditConsumer(),
+);
+const eventPublisher = new EventPublisher(consumerService);
 
 export function createCreditPacksController(): CreditPacksController {
   const accessor = new CreditPackAccessor();
@@ -18,7 +33,11 @@ export function createCreditPacksController(): CreditPacksController {
 
 export function createSubscriptionPlansController(): SubscriptionPlansController {
   const accessor = new SubscriptionPlanAccessor();
-  const service = new SubscriptionPlansService(accessor, memoryCache);
+  const service = new SubscriptionPlansService(
+    accessor,
+    memoryCache,
+    eventPublisher,
+  );
   return new SubscriptionPlansController(service);
 }
 
