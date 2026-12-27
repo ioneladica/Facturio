@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { UsersController } from "../../../../controllers/UsersController";
 import {
   badRequest,
@@ -8,7 +7,6 @@ import {
   notFound,
   ok,
 } from "../../../../lib/apiResponse";
-import { authCookie, readSessionUserId } from "../../../../lib/auth";
 import { requireAdminApi } from "../../../../lib/requireAdminApi";
 
 type UserInput = {
@@ -80,17 +78,11 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   const { id } = await context.params;
   try {
-    const cookieStore = await cookies();
-    const administratorId = readSessionUserId(
-      cookieStore.get(authCookie.name)?.value,
-    );
-    if (administratorId === id) {
-      return conflict("Nu vă puteți șterge propriul cont.");
-    }
-
     const controller = new UsersController();
-    if (!(await controller.details(id))) {
-      return notFound("Utilizatorul nu a fost găsit.");
+    const user = await controller.details(id);
+    if (!user) return notFound("Utilizatorul nu a fost găsit.");
+    if (user.role === "ADMIN") {
+      return conflict("Contul de administrator nu poate fi șters.");
     }
 
     const result = await controller.delete(id);

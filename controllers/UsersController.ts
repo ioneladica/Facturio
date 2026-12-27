@@ -72,7 +72,12 @@ export class UsersController {
 
   async createPost(formData: FormData): Promise<UserPostResult> {
     const values = readFormValues(formData);
+    // Conturile noi sunt mereu USER; adminul este creat doar de seedPlans.ts.
+    values.role ||= "USER";
     const errors = validateUser(values, { requirePassword: true });
+    if (values.role === "ADMIN") {
+      errors.role = "Nu se pot crea alte conturi de administrator.";
+    }
     if (Object.keys(errors).length > 0) {
       return { ok: false, errors, values: withoutPassword(values) };
     }
@@ -90,7 +95,16 @@ export class UsersController {
 
   async editPost(id: string, formData: FormData): Promise<UserPostResult> {
     const values = readFormValues(formData);
+    const current = await this.accessor.getById(id);
+    if (current) values.role ||= current.role as UserViewModel["role"];
+
     const errors = validateUser(values);
+    if (current && values.role !== current.role) {
+      errors.role = "Rolul unui cont nu poate fi modificat.";
+    }
+    if (current?.role === "ADMIN" && values.status !== "ACTIVE") {
+      errors.status = "Contul de administrator nu poate fi dezactivat.";
+    }
     if (Object.keys(errors).length > 0) {
       return { ok: false, errors, values: withoutPassword(values) };
     }

@@ -18,7 +18,6 @@ export async function requireAdmin(): Promise<void> {
     user.role !== "ADMIN" ||
     user.status !== "ACTIVE"
   ) {
-    cookieStore.delete(authCookie.name);
     redirect("/login");
   }
 }
