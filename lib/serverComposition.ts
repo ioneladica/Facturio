@@ -11,6 +11,7 @@ import { ConsumerService, EventPublisher } from "../events/EventPublisher";
 import { SubscriptionPlanAuditConsumer } from "../events/SubscriptionPlanAuditConsumer";
 import { SubscriptionPlanCacheConsumer } from "../events/SubscriptionPlanCacheConsumer";
 import { SubscriptionPlanUpdated } from "../events/SubscriptionPlanUpdated";
+import { SubscriptionPlanUpdatedForwarder } from "../events/SubscriptionPlanUpdatedForwarder";
 import { memoryCache } from "./memoryCache";
 import { rabbitMq } from "./rabbitMq";
 import { CreditPacksService } from "../services/CreditPacksService";
@@ -18,6 +19,10 @@ import { SubscriptionPlansService } from "../services/SubscriptionPlansService";
 import { UserSubscriptionsService } from "../services/UserSubscriptionsService";
 
 const consumerService = new ConsumerService();
+consumerService.register(
+  SubscriptionPlanUpdated,
+  new SubscriptionPlanUpdatedForwarder(rabbitMq),
+);
 consumerService.register(
   SubscriptionPlanUpdated,
   new SubscriptionPlanCacheConsumer(memoryCache),

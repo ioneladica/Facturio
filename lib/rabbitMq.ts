@@ -47,6 +47,14 @@ export function deadLetterQueueName(queue: string): string {
   return `${queue}.dlq`;
 }
 
+// Un exchange fanout copiază fiecare mesaj în toate cozile legate de el.
+export async function assertEventExchange(
+  channel: Channel,
+  exchange: string,
+): Promise<void> {
+  await channel.assertExchange(exchange, "fanout", { durable: true });
+}
+
 // Producătorul și Workerul trebuie să declare coada cu aceleași setări,
 // altfel RabbitMQ refuză declararea.
 export async function assertCommandQueue(
