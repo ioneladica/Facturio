@@ -1,5 +1,9 @@
+import type { CommandSender } from "../commands/CommandSender";
+import { EMAIL_QUEUE } from "../commands/SendWelcomeEmail";
+import type { SendWelcomeEmail } from "../commands/SendWelcomeEmail";
 import { hashPassword } from "../lib/auth";
-import { UserAccessor, UserData } from "../accessors/UserAccessor";
+import { logger } from "../lib/logger";
+import type { UserAccessor, UserData } from "../accessors/UserAccessor";
 import {
   UserErrors,
   UserViewModel,
@@ -45,7 +49,10 @@ function withoutPassword(values: UserViewModel): UserViewModel {
 }
 
 export class UsersController {
-  private readonly accessor = new UserAccessor();
+  constructor(
+    private readonly accessor: UserAccessor,
+    private readonly commandSender: CommandSender,
+  ) {}
 
   async index(): Promise<UserViewModel[]> {
     const users = await this.accessor.getAll();
@@ -82,9 +89,14 @@ export class UsersController {
       return { ok: false, errors, values: withoutPassword(values) };
     }
 
-    await this.accessor.add({
+    const created = await this.accessor.add({
       ...toUserData(values),
       passwordHash: await hashPassword(values.password ?? ""),
+    });
+    await this.requestWelcomeEmail({
+      userId: created.id,
+      name: created.name,
+      email: created.email,
     });
     return { ok: true, errors: {}, values: withoutPassword(values) };
   }
@@ -123,5 +135,19 @@ export class UsersController {
       deleted: result.count > 0,
       count: result.count,
     };
+  }
+
+  // Utilizatorul este deja salvat, deci o problemă cu RabbitMQ doar se loghează.
+  private async requestWelcomeEmail(command: SendWelcomeEmail): Promise<void> {
+    try {
+      await this.commandSender.send(EMAIL_QUEUE, command);
+    } catch (error) {
+      logger.error("user.welcome_email_not_queued", {
+        entity: "user",
+        entityId: command.userId,
+        result: "failure",
+        errorName: error instanceof Error ? error.name : "UnknownError",
+      });
+    }
   }
 }

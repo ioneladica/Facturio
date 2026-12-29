@@ -2,14 +2,17 @@ import { SubscriptionPlanAccessor } from "../accessors/SubscriptionPlanAccessor"
 import { CreditPackAccessor } from "../accessors/CreditPackAccessor";
 import { UserAccessor } from "../accessors/UserAccessor";
 import { UserSubscriptionAccessor } from "../accessors/UserSubscriptionAccessor";
+import { CommandSender } from "../commands/CommandSender";
 import { CreditPacksController } from "../controllers/CreditPacksController";
 import { SubscriptionPlansController } from "../controllers/SubscriptionPlansController";
 import { UserSubscriptionsController } from "../controllers/UserSubscriptionsController";
+import { UsersController } from "../controllers/UsersController";
 import { ConsumerService, EventPublisher } from "../events/EventPublisher";
 import { SubscriptionPlanAuditConsumer } from "../events/SubscriptionPlanAuditConsumer";
 import { SubscriptionPlanCacheConsumer } from "../events/SubscriptionPlanCacheConsumer";
 import { SubscriptionPlanUpdated } from "../events/SubscriptionPlanUpdated";
 import { memoryCache } from "./memoryCache";
+import { rabbitMq } from "./rabbitMq";
 import { CreditPacksService } from "../services/CreditPacksService";
 import { SubscriptionPlansService } from "../services/SubscriptionPlansService";
 import { UserSubscriptionsService } from "../services/UserSubscriptionsService";
@@ -24,6 +27,7 @@ consumerService.register(
   new SubscriptionPlanAuditConsumer(),
 );
 const eventPublisher = new EventPublisher(consumerService);
+const commandSender = new CommandSender(rabbitMq);
 
 export function createCreditPacksController(): CreditPacksController {
   const accessor = new CreditPackAccessor();
@@ -39,6 +43,10 @@ export function createSubscriptionPlansController(): SubscriptionPlansController
     eventPublisher,
   );
   return new SubscriptionPlansController(service);
+}
+
+export function createUsersController(): UsersController {
+  return new UsersController(new UserAccessor(), commandSender);
 }
 
 export function createUserSubscriptionsController(): UserSubscriptionsController {

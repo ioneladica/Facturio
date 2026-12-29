@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { UsersController } from "../../../../controllers/UsersController";
 import {
   badRequest,
   conflict,
@@ -8,6 +7,7 @@ import {
   ok,
 } from "../../../../lib/apiResponse";
 import { requireAdminApi } from "../../../../lib/requireAdminApi";
+import { createUsersController } from "../../../../lib/serverComposition";
 
 type UserInput = {
   name?: string;
@@ -44,7 +44,7 @@ export async function GET(_request: Request, context: RouteContext) {
 
   const { id } = await context.params;
   try {
-    const user = await new UsersController().details(id);
+    const user = await createUsersController().details(id);
     return user ? ok(user) : notFound("Utilizatorul nu a fost găsit.");
   } catch (error) {
     return handlePrismaError(error);
@@ -60,7 +60,7 @@ export async function PUT(request: Request, context: RouteContext) {
   if (input instanceof NextResponse) return input;
 
   try {
-    const controller = new UsersController();
+    const controller = createUsersController();
     if (!(await controller.details(id))) {
       return notFound("Utilizatorul nu a fost găsit.");
     }
@@ -78,7 +78,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   const { id } = await context.params;
   try {
-    const controller = new UsersController();
+    const controller = createUsersController();
     const user = await controller.details(id);
     if (!user) return notFound("Utilizatorul nu a fost găsit.");
     if (user.role === "ADMIN") {
