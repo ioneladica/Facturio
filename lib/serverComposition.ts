@@ -8,6 +8,7 @@ import { SubscriptionPlansController } from "../controllers/SubscriptionPlansCon
 import { UserSubscriptionsController } from "../controllers/UserSubscriptionsController";
 import { UsersController } from "../controllers/UsersController";
 import { ConsumerService, EventPublisher } from "../events/EventPublisher";
+import { PlanEventsSubscriber } from "../events/PlanEventsSubscriber";
 import { SubscriptionPlanAuditConsumer } from "../events/SubscriptionPlanAuditConsumer";
 import { SubscriptionPlanCacheConsumer } from "../events/SubscriptionPlanCacheConsumer";
 import { SubscriptionPlanUpdated } from "../events/SubscriptionPlanUpdated";
@@ -25,14 +26,19 @@ consumerService.register(
 );
 consumerService.register(
   SubscriptionPlanUpdated,
-  new SubscriptionPlanCacheConsumer(memoryCache),
-);
-consumerService.register(
-  SubscriptionPlanUpdated,
   new SubscriptionPlanAuditConsumer(),
 );
 const eventPublisher = new EventPublisher(consumerService);
 const commandSender = new CommandSender(rabbitMq);
+
+// Cache-ul planurilor modificate se golește doar când vine evenimentul de la
+// RabbitMQ, la fel în toate instanțele.
+export function createPlanEventsSubscriber(): PlanEventsSubscriber {
+  return new PlanEventsSubscriber(
+    rabbitMq,
+    new SubscriptionPlanCacheConsumer(memoryCache),
+  );
+}
 
 export function createCreditPacksController(): CreditPacksController {
   const accessor = new CreditPackAccessor();

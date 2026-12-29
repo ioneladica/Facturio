@@ -63,4 +63,11 @@ export class MemoryCache {
   }
 }
 
-export const memoryCache = new MemoryCache();
+// Next.js încarcă separat codul de pornire și rutele API. Fără globalThis,
+// fiecare ar primi alt cache, iar evenimentele l-ar goli pe cel greșit.
+const globalStore = globalThis as typeof globalThis & {
+  facturioMemoryCache?: MemoryCache;
+};
+
+export const memoryCache = (globalStore.facturioMemoryCache ??=
+  new MemoryCache());
